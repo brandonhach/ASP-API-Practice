@@ -1,7 +1,10 @@
-﻿using ASP_API.Models;
+﻿using ASP_API.Data;
+using ASP_API.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using System.Linq; // Ensure this namespace is included for LINQ methods like FirstOrDefault
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Threading.Tasks; // Ensure this namespace is included for LINQ methods like FirstOrDefault
 
 namespace ASP_API.Controllers
 {
@@ -9,61 +12,71 @@ namespace ASP_API.Controllers
     [ApiController]
     public class BooksController : ControllerBase
     {
-        static private List<Book> books = new List<Book>
-        {
-            new Book { Id = 1, Title = "1984", Author = "George Orwell", YearPublished = 1949 },
-            new Book { Id = 2, Title = "To Kill a Mockingbird", Author = "Harper Lee", YearPublished = 1960 },
-            new Book { Id = 3, Title = "The Great Gatsby", Author = "F. Scott Fitzgerald", YearPublished = 1925 }
-        };
+        //static private List<Book> books = new List<Book>
+        //{
+        //    new Book { Id = 1, Title = "1984", Author = "George Orwell", YearPublished = 1949 },
+        //    new Book { Id = 2, Title = "To Kill a Mockingbird", Author = "Harper Lee", YearPublished = 1960 },
+        //    new Book { Id = 3, Title = "The Great Gatsby", Author = "F. Scott Fitzgerald", YearPublished = 1925 }
+        //};
 
-        [HttpGet]
-        public ActionResult<List<Book>> GetBooks()
+        private readonly FirstAPIContext _context;
+        public BooksController(FirstAPIContext context)
         {
-            return Ok(books);
+            _context = context;
         }
 
-        [HttpGet("{id}")]
-        public ActionResult<Book> GetBookById(int id)
+        [HttpGet]
+        public async Task<ActionResult<List<Book>>> GetBooks()
         {
-            var book = books.FirstOrDefault(x => x.Id == id);
-            if (book == null) return NotFound();
+            return Ok(await _context.Books.ToListAsync());
+        }
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Book>> GetBookById(int id)
+        {
+            var book = await _context.Books.FindAsync(id);
+            if (book == null)
+                return NotFound();
 
             return Ok(book);
         }
 
         [HttpPost]
-        public ActionResult<Book> AddBook(Book newBook)
+        public async Task<ActionResult<Book>> AddBook(Book newBook)
         {
-            if (newBook == null) return BadRequest();
+            if (newBook == null)
+                return BadRequest();
 
-            books.Add(newBook);
+            _context.Books.Add(newBook);
+            await _context.SaveChangesAsync();
+
             return CreatedAtAction(nameof(GetBookById), new { id = newBook.Id }, newBook);
         }
-
         [HttpPut("{id}")]
-        public IActionResult UpdateBook(int id, Book updatedBook)
+        public async Task<IActionResult> UpdateBook(int id, Book updatedBook)
         {
-            var book = books.FirstOrDefault(x => x.Id == id);
+            var book = await _context.Books.FindAsync(id);
             if (book == null)
-            {
                 return NotFound();
-            }
+
             book.Id = updatedBook.Id;
             book.Title = updatedBook.Title;
             book.Author = updatedBook.Author;
             book.YearPublished = updatedBook.YearPublished;
+
+            await _context.SaveChangesAsync();
+
             return NoContent();
         }
-
         [HttpDelete("{id}")]
-        public IActionResult DeleteBook(int id)
+        public async Task<IActionResult> DeleteBook(int id)
         {
-            var book = books.FirstOrDefault(x => x.Id == id);
+            var book = await _context.Books.FindAsync(id);
             if (book == null)
-            {
                 return NotFound();
-            }
-            books.Remove(book);
+
+            _context.Books.Remove(book);
+            await _context.SaveChangesAsync();
+
             return NoContent();
         }
     }

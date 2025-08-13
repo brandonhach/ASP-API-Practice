@@ -15,22 +15,21 @@ Accept: application/json
 POST {{rootURL}}/api/books
 Content-Type: application/json
 {
-    "Id":4,
     "Title": "C# Unlocked",
     "Author": "David",
     "YearPublished": 2024
 }
 
 ###
-PUT {{rootURL}}/api/books/4
+PUT {{rootURL}}/api/books/3
 Content-Type: application/json
 {
-    "Id":4,
+    "Id": 3,
     "Title": "C# Unlocked - Updated",
-    "Author": "Brandon",
+    "Author": "Das",
     "YearPublished": 2025
 }
 
 ###
-DELETE {{rootURL}}/api/books/4
+DELETE {{rootURL}}/api/books/3
 Accept: application/json
